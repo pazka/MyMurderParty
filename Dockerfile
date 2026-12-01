@@ -1,5 +1,5 @@
 # ---- build stage: install deps + build Back and Front ----
-FROM node:26.13.1-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc AS build
+FROM node:26.13.1-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5 AS build
 
 WORKDIR /app_tmp
 
@@ -27,7 +27,7 @@ RUN cd Front && npm run ci
 RUN cp -r Front/build Back/dist/public
 
 # ---- runtime stage: only the built app + runtime deps ----
-FROM node:26.13.1-slim@sha256:e6bedef217677b276c591795e169840edd9096dbf13f29df8ef8d1856b8820bc
+FROM node:26.13.1-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5
 
 # patch OS packages; drop npm (unused at runtime, ships vulnerable bundled deps)
 RUN apt-get update && apt-get -y upgrade && rm -rf /var/lib/apt/lists/* \
