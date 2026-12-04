@@ -225,6 +225,5 @@ Each change has a test that fails on the old code (checked: 6 failures on `main`
 
 - State is in memory: a restart or redeploy ends every game.
 - `/test` (cheat page: all users, all rooms, delete) is routed in production.
-- `Back/dist/` is committed but the image rebuilds it.
 - Image runs as root by default (both composes set a non-root user: legacy 1000, hosh-deploy 10001).
 - The app trusts no `X-Forwarded-For` (it never reads the client IP; logs never carry one).

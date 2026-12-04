@@ -9,6 +9,8 @@
 /coverage
 
 # production
+# tsc output (npm run build / npm run dev); the image builds it
+/dist
 
 # misc
 .DS_Store
