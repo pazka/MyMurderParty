@@ -9,6 +9,8 @@
 /coverage
 
 # production
+# tsc output (npm run build / npm run dev); the image builds it
+/dist
 
 # misc
 .DS_Store
@@ -22,3 +24,6 @@ yarn-debug.log*
 yarn-error.log*
 
 .env
+
+# log.test.js scratch copies of dist/
+.test-log-*
