@@ -10,10 +10,9 @@ export default () => {
     const navigate = useNavigate();
     const [cheatMode, setCheatMode] = useState(false);
     const gameconfig = allConfigs[params.gamemodeName || "default"];
-    const ref = useRef<HTMLDivElement>();
+    const ref = useRef<HTMLDivElement>(null);
     const handlePrint = useReactToPrint({
-        //@ts-ignore
-        content: () => ref.current,
+        contentRef: ref,
     });
 
     if (!gameconfig) return <div className="full-page-debug">
@@ -27,12 +26,11 @@ export default () => {
 
     </div>
 
-    //@ts-ignore
     return <div ref={ref} className="full-page-debug" >
         <p>PLease print out those QrCode because you will need to place them in your play space to start the game.</p>
         <p>The rest of the object will be obtain from playing, the game, no need to print execpt for test purposes</p>
         <button onClick={x => setCheatMode(!cheatMode)}>Add the non-necessary item to the page</button>
-        <button onClick={handlePrint}>PRINT THE QR CODES</button>
+        <button onClick={() => handlePrint()}>PRINT THE QR CODES</button>
         <button onClick={x=> navigate('/')} >Return to the game</button>
         <h2>Mandatory to print items</h2>
         <div style={{ display: "flex", flexWrap: "wrap", flexDirection : "row",color : "black",width: "100%"  }}>
