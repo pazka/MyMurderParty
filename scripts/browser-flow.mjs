@@ -40,12 +40,16 @@ const check = (name, ok, detail = "") => {
 const die = (msg) => { console.error(`BROWSER FLOW FAIL: ${msg}`); if (chrome) chrome.kill(); process.exit(1); };
 
 // ---------- CDP plumbing (one browser connection, one flat session per page) ----------
+// Chrome gets 60 s to open its DevTools port: on a runner busy with several CI runs at once it went
+// over the former 20 s once (pazka/hosh-management#135). Waiting longer checks nothing less.
+const CHROME_START_MS = 60000;
 let browserWs;
-for (let i = 0; i < 100 && !browserWs; i++) {
+let lastErr = "";
+for (const until = Date.now() + CHROME_START_MS; !browserWs && Date.now() < until; ) {
   try { browserWs = (await (await fetch(`http://127.0.0.1:${port}/json/version`)).json()).webSocketDebuggerUrl; }
-  catch { await sleep(200); }
+  catch (e) { lastErr = String(e?.cause?.code || e?.cause?.message || e?.message || e); await sleep(200); }
 }
-if (!browserWs) die("Chrome did not start");
+if (!browserWs) die(`Chrome did not start within ${CHROME_START_MS / 1000} s (last error: ${lastErr})`);
 const ws = new WebSocket(browserWs);
 await new Promise((res, rej) => { ws.onopen = res; ws.onerror = rej; });
 let seq = 0;
