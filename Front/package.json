@@ -31,7 +31,7 @@
     "@types/react-qr-reader": "^2.1.7",
     "@types/socket.io": "^3.0.2",
     "@vitejs/plugin-react": "6.4.0",
-    "react-router-dom": "^6.18.0",
+    "react-router-dom": "^7.18.8",
     "vite": "8.4.6"
   }
 }
