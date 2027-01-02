@@ -15,13 +15,14 @@ NAME="mmp-browser-$$"
 PORT=9874            # the STAGING origin of both configs (Back and Front): http://dev.localhost:9874
 CDP_PORT=9339
 PROFILE="$(mktemp -d)"
+CHROME_LOG="$(mktemp)"   # Chrome's own output, printed when the browser flow fails
 CHROME_PID=""
 
 dk() { MSYS_NO_PATHCONV=1 docker "$@"; }
 cleanup() {
   [ -n "$CHROME_PID" ] && kill "$CHROME_PID" 2>/dev/null || true
   dk rm -f "$NAME" >/dev/null 2>&1 || true
-  rm -rf "$PROFILE"
+  rm -rf "$PROFILE" "$CHROME_LOG"
 }
 trap cleanup EXIT
 fail() { echo "BROWSER SMOKE FAIL: $*" >&2; dk logs "$NAME" 2>&1 | tail -40 >&2 || true; exit 1; }
@@ -40,13 +41,16 @@ echo "== start Chrome (every host but dev.localhost/localhost resolves to nothin
 "${CHROME:-google-chrome}" --headless=new --no-sandbox --disable-gpu --mute-audio --no-first-run \
   --remote-debugging-port="$CDP_PORT" --user-data-dir="$PROFILE" \
   "--host-resolver-rules=MAP dev.localhost 127.0.0.1, MAP localhost 127.0.0.1, MAP * ~NOTFOUND" \
-  about:blank >/dev/null 2>&1 &
+  about:blank >"$CHROME_LOG" 2>&1 &
 CHROME_PID=$!
 
 echo "== browser flow (image's own node)"
 dk run --rm --network host --user 10001:10001 --read-only --cap-drop ALL --security-opt no-new-privileges \
   -e CDP_PORT="$CDP_PORT" -v "$ROOT/scripts:/s:ro" --entrypoint node "$IMAGE" \
-  /s/browser-flow.mjs "http://dev.localhost:$PORT/" || fail "browser flow"
+  /s/browser-flow.mjs "http://dev.localhost:$PORT/" || {
+    echo "== last lines of Chrome's output" >&2; tail -40 "$CHROME_LOG" >&2 || true
+    fail "browser flow"
+  }
 
 dk logs "$NAME" 2>&1 | grep -qiE 'unhandled|TypeError|ReferenceError' && fail "server logged an error" || true
 echo "browser smoke OK"
